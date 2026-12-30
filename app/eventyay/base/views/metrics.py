@@ -1,4 +1,5 @@
 import base64
+import binascii
 import hmac
 
 from django.conf import settings
@@ -25,11 +26,18 @@ def serve_metrics(request):
     if 'Authorization' not in request.headers:
         return unauthed_response()
 
-    method, credentials = request.headers['Authorization'].split(' ', 1)
+    try:
+        method, credentials = request.headers['Authorization'].split(' ', 1)
+    except ValueError:
+        return unauthed_response()
     if method.lower() != 'basic':
         return unauthed_response()
 
-    user, passphrase = base64.b64decode(credentials.strip()).decode().split(':', 1)
+    try:
+        decoded = base64.b64decode(credentials.strip(), validate=True).decode('utf-8')
+        user, passphrase = decoded.split(':', 1)
+    except (ValueError, binascii.Error, UnicodeDecodeError):
+        return unauthed_response()
 
     if not hmac.compare_digest(user, settings.METRICS_USER):
         return unauthed_response()

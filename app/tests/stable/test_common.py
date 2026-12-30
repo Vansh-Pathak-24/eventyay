@@ -69,7 +69,15 @@ def test_metrics_require_enabled_monitoring_and_valid_credentials(client, settin
 
     settings.METRICS_ENABLED = True
     assert client.get(url).status_code == 401
-    for header in ('Bearer secret', 'Basic ' + b64encode(b'monitor:wrong').decode()):
+    for header in (
+        'Bearer secret',
+        'Basic',
+        'Basic ',
+        'Basic !!!invalid!!!',
+        'Basic /w==',
+        'Basic Zm9v',
+        'Basic ' + b64encode(b'monitor:wrong').decode(),
+    ):
         response = client.get(url, HTTP_AUTHORIZATION=header)
         assert response.status_code == 401
         assert response['WWW-Authenticate'] == 'Basic realm="metrics"'
