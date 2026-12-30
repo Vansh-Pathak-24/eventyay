@@ -28,27 +28,15 @@ def get_sizes(size, imgsize):
     if crop:
         wfactor = min(1, size[0] / imgsize[0])
         hfactor = min(1, size[1] / imgsize[1])
-        if wfactor == hfactor:
-            return (int(imgsize[0] * wfactor), int(imgsize[1] * hfactor)), (
-                0,
-                int((imgsize[1] * wfactor - imgsize[1] * hfactor) / 2),
-                imgsize[0] * hfactor,
-                int((imgsize[1] * wfactor + imgsize[1] * wfactor) / 2),
-            )
-        elif wfactor > hfactor:
-            return (int(size[0]), int(imgsize[1] * wfactor)), (
-                0,
-                int((imgsize[1] * wfactor - size[1]) / 2),
-                size[0],
-                int((imgsize[1] * wfactor + size[1]) / 2),
-            )
-        else:
-            return (int(imgsize[0] * hfactor), int(size[1])), (
-                int((imgsize[0] * hfactor - size[0]) / 2),
-                0,
-                int((imgsize[0] * hfactor + size[0]) / 2),
-                size[1],
-            )
+        factor = max(wfactor, hfactor)
+        scaled_w = max(1, int(round(imgsize[0] * factor)))
+        scaled_h = max(1, int(round(imgsize[1] * factor)))
+        crop_scale = min(scaled_w / size[0], scaled_h / size[1], 1)
+        crop_w = max(1, min(scaled_w, int(round(size[0] * crop_scale))))
+        crop_h = max(1, min(scaled_h, int(round(size[1] * crop_scale))))
+        left = (scaled_w - crop_w) // 2
+        top = (scaled_h - crop_h) // 2
+        return (scaled_w, scaled_h), (left, top, left + crop_w, top + crop_h)
     else:
         wfactor = min(1, size[0] / imgsize[0])
         hfactor = min(1, size[1] / imgsize[1])
